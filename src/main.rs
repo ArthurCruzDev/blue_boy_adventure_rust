@@ -45,7 +45,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::{env, path};
 
-use ::fast_log::filter::ModuleFilter;
+use ::fast_log::filter::{Filter, ModuleFilter};
 use ::fast_log::Config;
 use entities::entity::GameEntity;
 use entities::objects::asset_setter::AssetSetter;
@@ -87,14 +87,15 @@ const MAX_WORLD_COL: u32 = 50;
 const MAX_WORLD_ROW: u32 = 50;
 
 fn main() {
+    // ModuleFilter {
+    //     exclude: None,
+    //     include: Some(vec!["blue_boy_adventure_rust".to_string()]),
+    // }),
     fast_log::init(
         Config::new()
             .console()
             .level(log::LevelFilter::Debug)
-            .filter(ModuleFilter {
-                exclude: None,
-                include: Some(vec!["blue_boy_adventure_rust".to_string()]),
-            })
+            .filter(vec![Box::new(LogFilter {})])
             .chan_len(Some(100000)),
     )
     .unwrap();
@@ -132,6 +133,15 @@ fn main() {
 
     // Run!
     event::run(ctx, event_loop, my_game);
+}
+
+pub struct LogFilter {}
+
+impl Filter for LogFilter {
+    fn do_log(&self, record: &log::Record) -> bool {
+        let module = record.module_path().unwrap_or("");
+        module == "blue_boy_adventure_rust"
+    }
 }
 
 pub struct GameHandlers {
